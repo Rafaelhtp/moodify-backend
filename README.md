@@ -57,7 +57,7 @@ copy .env.example .env    # Windows
 | `TURSO_AUTH_TOKEN` | Ya (Turso cloud) | Token autentikasi Turso |
 | `PORT` | Tidak | Port server (default `5000`) |
 | `NODE_ENV` | Tidak | `development` / `production` |
-| `CLIENT_URL` | Tidak | Origin frontend yang diizinkan CORS (default `http://localhost:5173`) |
+| `CLIENT_URL` | Tidak | Origin frontend yang diizinkan CORS, boleh lebih dari satu dipisah koma, mis. `http://localhost:5173,https://moodify-frontend.vercel.app` (default `http://localhost:5173`) |
 | `UPLOAD_DIR` | Tidak | Folder penyimpanan gambar (default `./uploads`) |
 
 > [!IMPORTANT]

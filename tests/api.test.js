@@ -13,7 +13,7 @@ process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
 process.env.TURSO_DATABASE_URL = '  file::memory:  ';
 delete process.env.TURSO_AUTH_TOKEN;
-process.env.CLIENT_URL = 'http://localhost:5173';
+process.env.CLIENT_URL = 'http://localhost:5173, https://moodify-frontend.vercel.app/';
 process.env.UPLOAD_DIR = testUploadDir;
 
 const srcDir = fs.existsSync(path.resolve(__dirname, '../../src/app.js'))
@@ -28,7 +28,8 @@ const {
   getUploadDir,
   removeUploadedFile,
   getJwtSecret,
-  formatUploadError
+  formatUploadError,
+  getAllowedOrigins
 } = require(`${srcDir}/middleware`);
 
 const PNG_BYTES = Uint8Array.from(
@@ -731,6 +732,22 @@ describe('Moodify REST API Integration & Branch Coverage Tests', () => {
       'http://localhost:5173'
     );
     expect(preflightRes.headers.get('access-control-allow-credentials')).toBe('true');
+
+    // Origin kedua dari CLIENT_URL (dipisah koma, dengan spasi & garis miring di akhir) juga diizinkan
+    const secondOriginRes = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: 'https://moodify-frontend.vercel.app' }
+    });
+    expect(secondOriginRes.headers.get('access-control-allow-origin')).toBe(
+      'https://moodify-frontend.vercel.app'
+    );
+
+    // Unit test parser CLIENT_URL
+    expect(getAllowedOrigins('http://a.test, https://b.test/ ,,')).toEqual([
+      'http://a.test',
+      'https://b.test'
+    ]);
+    expect(getAllowedOrigins('')).toEqual(['http://localhost:5173']);
+    expect(getAllowedOrigins(null)).toEqual(['http://localhost:5173']);
 
     const corsBlockedRes = await fetch(`${baseUrl}/api/health`, {
       headers: { Origin: 'https://attacker.example.com' }

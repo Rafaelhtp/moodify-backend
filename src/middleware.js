@@ -219,8 +219,26 @@ function errorHandler(err, req, res, _next) {
   return res.status(statusCode).json(response);
 }
 
+const DEFAULT_CLIENT_URL = 'http://localhost:5173';
+
+/**
+ * Mengurai CLIENT_URL menjadi daftar origin CORS yang diizinkan.
+ * Mendukung beberapa origin dipisah koma, mis. "http://localhost:5173,https://moodify.vercel.app".
+ * Spasi dan garis miring di akhir dibuang agar cocok dengan header Origin dari browser.
+ * @param {string|undefined} rawValue - Nilai mentah CLIENT_URL
+ * @returns {string[]} Daftar origin yang diizinkan (minimal berisi origin default)
+ */
+function getAllowedOrigins(rawValue = process.env.CLIENT_URL) {
+  const origins = String(rawValue || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  return origins.length > 0 ? origins : [DEFAULT_CLIENT_URL];
+}
+
 module.exports = {
   authMiddleware,
+  getAllowedOrigins,
   asyncHandler,
   uploadSingle,
   validate,

@@ -1,7 +1,7 @@
 // Konfigurasi aplikasi Express (REST API berdiri sendiri tanpa ketergantungan pada folder frontend/)
 const express = require('express');
 const cors = require('cors');
-const { getUploadDir, errorHandler } = require('./middleware');
+const { getUploadDir, errorHandler, getAllowedOrigins } = require('./middleware');
 
 const authRoutes = require('./routes/auth');
 const moodRoutes = require('./routes/moods');
@@ -33,8 +33,9 @@ function generateTraceId() {
   return generateFakeId();
 }
 
+// CLIENT_URL boleh berisi beberapa origin dipisah koma; cors() hanya memantulkan origin yang ada di daftar
 const corsOptions = {
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: getAllowedOrigins(),
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,
