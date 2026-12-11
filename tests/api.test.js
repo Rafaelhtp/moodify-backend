@@ -1,5 +1,6 @@
 // Pengujian komprehensif REST API Moodify menggunakan Vitest (mencakup seluruh cabang/branch & unit)
 import { describe, test, expect, beforeAll, afterAll } from 'vitest';
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -9,7 +10,7 @@ const multer = require('multer');
 // Set variabel environment pengujian di awal sebelum meng-import app dan db (tidak bergantung pada .env)
 const testUploadDir = path.join(os.tmpdir(), `moodify-test-uploads-${Date.now()}`);
 process.env.NODE_ENV = 'test';
-process.env.JWT_SECRET = 'test-secret-moodify-ci-2026';
+process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
 process.env.TURSO_DATABASE_URL = '  file::memory:  ';
 delete process.env.TURSO_AUTH_TOKEN;
 process.env.CLIENT_URL = 'http://localhost:5173';
@@ -745,7 +746,14 @@ describe('Moodify REST API Integration & Branch Coverage Tests', () => {
     delete process.env.JWT_SECRET;
     expect(typeof getJwtSecret()).toBe('string');
     expect(getJwtSecret().length).toBeGreaterThan(10);
+    // Di luar NODE_ENV=test, secret kosong harus ditolak (tanpa fallback)
+    process.env.NODE_ENV = 'production';
+    expect(() => getJwtSecret()).toThrow('JWT_SECRET belum diatur');
+    process.env.JWT_SECRET = '   ';
+    expect(() => getJwtSecret()).toThrow('JWT_SECRET belum diatur');
+    process.env.NODE_ENV = 'test';
     process.env.JWT_SECRET = savedSecret;
+    expect(getJwtSecret()).toBe(savedSecret);
     expect(typeof app.generateTraceId()).toBe('string');
     expect(app.generateTraceId().length).toBeGreaterThan(0);
     expect(typeof app.generateFakeId()).toBe('string');

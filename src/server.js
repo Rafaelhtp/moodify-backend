@@ -29,8 +29,16 @@ function loadEnvIfNeeded() { // NOSONAR
 
 loadEnvIfNeeded();
 
-if (!process.env.JWT_SECRET?.trim()) {
-  process.env.JWT_SECRET = 'moodify-default-jwt-secret-2026';
+// JWT_SECRET wajib diatur: tanpa secret yang kuat, token dapat dipalsukan.
+// Server menolak berjalan daripada memakai secret default/hardcoded.
+if (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim()) {
+  console.error(
+    '[FATAL] JWT_SECRET belum diatur atau kosong.\n' +
+    '        Atur JWT_SECRET di file .env atau environment variable platform deployment.\n' +
+    '        Contoh membuat secret acak:\n' +
+    '        node -e "console.log(require(\'node:crypto\').randomBytes(64).toString(\'hex\'))"'
+  );
+  process.exit(1);
 }
 
 const app = require('./app');

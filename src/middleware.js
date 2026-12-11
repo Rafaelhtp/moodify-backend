@@ -8,11 +8,15 @@ const multer = require('multer');
 const { v4: uuidv4 } = require('uuid');
 const { validationResult } = require('express-validator');
 
-const RUNTIME_FALLBACK_KEY = crypto.randomBytes(32).toString('hex');
+// Secret acak per-proses, HANYA dipakai saat NODE_ENV === 'test'
+const TEST_ONLY_FALLBACK_KEY = crypto.randomBytes(32).toString('hex');
 const SERVER_ERROR_MSG = 'Terjadi kesalahan pada server';
 
 function getJwtSecret() {
-  return process.env.JWT_SECRET || RUNTIME_FALLBACK_KEY;
+  const secret = process.env.JWT_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'test') return TEST_ONLY_FALLBACK_KEY;
+  throw new Error('JWT_SECRET belum diatur');
 }
 
 // Pastikan direktori upload dapat ditulis oleh user non-root di container Alpine

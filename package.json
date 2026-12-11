@@ -1,5 +1,5 @@
 {
-  "name": "ifs24040-pabwe2026-proyek1-be",
+  "name": "moodify-backend",
   "version": "1.0.0",
   "private": true,
   "description": "Backend REST API untuk aplikasi Moodify (Express + Turso/libSQL)",
